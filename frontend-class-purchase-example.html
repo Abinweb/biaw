@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Purchase with Tax Calculation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .form-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .form-group {
+            flex: 1;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .btn {
+            background: #007bff;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .class-info {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .address-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .tax-breakdown {
+            background: #f0f8ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .tax-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .tax-row.total {
+            font-weight: bold;
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .hidden {
+            display: none;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Class Purchase with Tax Calculation</h1>
+        
+        <!-- Class Selection -->
+        <div class="form-section">
+            <h2>Step 1: Select Class</h2>
+            <div class="form-group">
+                <label for="class-select">Choose a Class:</label>
+                <select id="class-select">
+                    <option value="">Select a class...</option>
+                    <option value="rec123456789">Online CESCL Certification - $500</option>
+                    <option value="rec987654321">In-Person CESCL Training - $600</option>
+                    <option value="rec555666777">Online CESCL Recertification - $300</option>
+                </select>
+            </div>
+            <div id="class-info" class="class-info hidden">
+                <!-- Class details will be populated here -->
+            </div>
+        </div>
+
+        <!-- Address Form (Conditional) -->
+        <div id="address-section" class="address-section hidden">
+            <h2>Step 2: Billing Address</h2>
+            <p id="address-required-message" class="hidden">
+                <strong>Address Required:</strong> This is an online class. Please provide your billing address for tax calculation.
+            </p>
+            <p id="address-optional-message" class="hidden">
+                <strong>Optional Address:</strong> This is an in-person class. You can provide your address or use the class location for tax calculation.
+            </p>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="address-line1">Street Address *</label>
+                    <input type="text" id="address-line1" name="address-line1">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="address-line2">Address Line 2</label>
+                    <input type="text" id="address-line2" name="address-line2">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="address-city">City *</label>
+                    <input type="text" id="address-city" name="address-city">
+                </div>
+                <div class="form-group">
+                    <label for="address-state">State *</label>
+                    <input type="text" id="address-state" name="address-state">
+                </div>
+                <div class="form-group">
+                    <label for="address-postal-code">ZIP Code *</label>
+                    <input type="text" id="address-postal-code" name="address-postal-code">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="address-country">Country</label>
+                    <select id="address-country" name="address-country">
+                        <option value="US">United States</option>
+                        <option value="CA">Canada</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Participant Information -->
+        <div class="form-section">
+            <h2>Step 3: Participant Information</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="participant-name">Participant Name *</label>
+                    <input type="text" id="participant-name" name="P1-Name" required>
+                </div>
+                <div class="form-group">
+                    <label for="participant-email">Email *</label>
+                    <input type="email" id="participant-email" name="P1-Email" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="participant-phone">Phone Number</label>
+                    <input type="tel" id="participant-phone" name="P1-Phone-Number">
+                </div>
+                <div class="form-group">
+                    <label for="number-of-seats">Number of Seats *</label>
+                    <input type="number" id="number-of-seats" name="numberOfSeats" min="1" max="10" value="1" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tax Calculation -->
+        <div id="tax-section" class="form-section hidden">
+            <h2>Step 4: Tax Calculation</h2>
+            <button id="calculate-tax-btn" class="btn">Calculate Tax</button>
+            <div id="tax-breakdown" class="tax-breakdown hidden">
+                <!-- Tax breakdown will be populated here -->
+            </div>
+        </div>
+
+        <!-- Purchase Button -->
+        <div class="form-section">
+            <h2>Step 5: Complete Purchase</h2>
+            <button id="purchase-btn" class="btn" disabled>Proceed to Checkout</button>
+        </div>
+
+        <!-- Messages -->
+        <div id="messages"></div>
+    </div>
+
+    <script>
+        class ClassPurchaseSystem {
+            constructor() {
+                this.currentClassDetails = null;
+                this.taxCalculation = null;
+                this.selectedClassId = null;
+                this.initializeEventListeners();
+            }
+
+            initializeEventListeners() {
+                // Class selection
+                document.getElementById('class-select').addEventListener('change', (e) => {
+                    this.handleClassSelection(e.target.value);
+                });
+
+                // Calculate tax button
+                document.getElementById('calculate-tax-btn').addEventListener('click', () => {
+                    this.calculateTax();
+                });
+
+                // Purchase button
+                document.getElementById('purchase-btn').addEventListener('click', () => {
+                    this.submitPurchase();
+                });
+
+                // Address field changes
+                const addressFields = ['address-line1', 'address-city', 'address-state', 'address-postal-code'];
+                addressFields.forEach(field => {
+                    document.getElementById(field).addEventListener('input', () => {
+                        this.validateAddress();
+                    });
+                });
+            }
+
+            async handleClassSelection(classId) {
+                if (!classId) {
+                    this.hideAllSections();
+                    return;
+                }
+
+                this.selectedClassId = classId;
+                this.showLoading('Loading class details...');
+
+                try {
+                    // Get class details
+                    const response = await fetch(`/class-tax-details/${classId}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    this.currentClassDetails = await response.json();
+                    console.log('Class details:', this.currentClassDetails);
+
+                    this.displayClassInfo();
+                    this.updateAddressSection();
+                    this.showTaxSection();
+
+                } catch (error) {
+                    console.error('Error getting class details:', error);
+                    this.showError('Failed to load class details. Please try again.');
+                } finally {
+                    this.hideLoading();
+                }
+            }
+
+            displayClassInfo() {
+                const classInfo = document.getElementById('class-info');
+                const details = this.currentClassDetails;
+
+                classInfo.innerHTML = `
+                    <h3>${details.productType || 'Class Details'}</h3>
+                    <p><strong>Type:</strong> ${details.classType === 'online' ? 'Online Class' : 'In-Person Class'}</p>
+                    <p><strong>Address Required:</strong> ${details.requiresAddress ? 'Yes' : 'No'}</p>
+                    ${details.classLocation ? `
+                        <p><strong>Class Location:</strong></p>
+                        <p>${details.classLocation.line1}</p>
+                        <p>${details.classLocation.city}, ${details.classLocation.state} ${details.classLocation.postal_code}</p>
+                    ` : ''}
+                `;
+                classInfo.classList.remove('hidden');
+            }
+
+            updateAddressSection() {
+                const addressSection = document.getElementById('address-section');
+                const requiredMessage = document.getElementById('address-required-message');
+                const optionalMessage = document.getElementById('address-optional-message');
+
+                if (this.currentClassDetails.requiresAddress) {
+                    // Online class - show address form with required message
+                    addressSection.classList.remove('hidden');
+                    requiredMessage.classList.remove('hidden');
+                    optionalMessage.classList.add('hidden');
+                    this.makeAddressFieldsRequired();
+                } else {
+                    // Offline class - show address form with optional message
+                    addressSection.classList.remove('hidden');
+                    requiredMessage.classList.add('hidden');
+                    optionalMessage.classList.remove('hidden');
+                    this.makeAddressFieldsOptional();
+                }
+            }
+
+            makeAddressFieldsRequired() {
+                const requiredFields = ['address-line1', 'address-city', 'address-state', 'address-postal-code'];
+                requiredFields.forEach(field => {
+                    const element = document.getElementById(field);
+                    element.required = true;
+                    element.setAttribute('data-required', 'true');
+                });
+            }
+
+            makeAddressFieldsOptional() {
+                const requiredFields = ['address-line1', 'address-city', 'address-state', 'address-postal-code'];
+                requiredFields.forEach(field => {
+                    const element = document.getElementById(field);
+                    element.required = false;
+                    element.removeAttribute('data-required');
+                });
+            }
+
+            showTaxSection() {
+                document.getElementById('tax-section').classList.remove('hidden');
+            }
+
+            validateAddress() {
+                const address = this.getAddressFromForm();
+                const isValid = this.isValidAddress(address);
+                
+                const purchaseBtn = document.getElementById('purchase-btn');
+                if (this.currentClassDetails.requiresAddress) {
+                    purchaseBtn.disabled = !isValid;
+                } else {
+                    purchaseBtn.disabled = false;
+                }
+
+                return isValid;
+            }
+
+            getAddressFromForm() {
+                return {
+                    line1: document.getElementById('address-line1').value,
+                    line2: document.getElementById('address-line2').value,
+                    city: document.getElementById('address-city').value,
+                    state: document.getElementById('address-state').value,
+                    postal_code: document.getElementById('address-postal-code').value,
+                    country: document.getElementById('address-country').value
+                };
+            }
+
+            isValidAddress(address) {
+                return address.line1 && address.city && address.state && address.postal_code;
+            }
+
+            async calculateTax() {
+                if (!this.selectedClassId) {
+                    this.showError('Please select a class first.');
+                    return;
+                }
+
+                this.showLoading('Calculating tax...');
+
+                try {
+                    const lineItems = [
+                        { price: 5000, reference: 'L1' } // $50.00 - adjust based on actual price
+                    ];
+
+                    const requestBody = {
+                        lineItems: lineItems,
+                        airID: this.selectedClassId
+                    };
+
+                    // Add address if required or provided
+                    if (this.currentClassDetails.requiresAddress || this.isValidAddress(this.getAddressFromForm())) {
+                        requestBody.address = this.getAddressFromForm();
+                    }
+
+                    const response = await fetch('/calculate-tax', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(requestBody)
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.message || 'Tax calculation failed');
+                    }
+
+                    this.taxCalculation = await response.json();
+                    this.displayTaxCalculation();
+
+                } catch (error) {
+                    console.error('Error calculating tax:', error);
+                    this.showError(error.message);
+                } finally {
+                    this.hideLoading();
+                }
+            }
+
+            displayTaxCalculation() {
+                const taxBreakdown = document.getElementById('tax-breakdown');
+                const calc = this.taxCalculation.calculation;
+                const subtotal = calc.amount_total - calc.tax_amount_exclusive;
+
+                taxBreakdown.innerHTML = `
+                    <h4>Tax Calculation</h4>
+                    <div class="tax-row">
+                        <span>Subtotal:</span>
+                        <span>$${(subtotal / 100).toFixed(2)}</span>
+                    </div>
+                    <div class="tax-row">
+                        <span>Tax:</span>
+                        <span>$${(calc.tax_amount_exclusive / 100).toFixed(2)}</span>
+                    </div>
+                    <div class="tax-row total">
+                        <span>Total:</span>
+                        <span>$${(calc.amount_total / 100).toFixed(2)}</span>
+                    </div>
+                    <div class="tax-address">
+                        <small>Tax calculated based on: ${this.getAddressDisplay()}</small>
+                    </div>
+                `;
+                taxBreakdown.classList.remove('hidden');
+            }
+
+            getAddressDisplay() {
+                if (this.currentClassDetails.requiresAddress) {
+                    const addr = this.getAddressFromForm();
+                    return `User Address: ${addr.line1}, ${addr.city}, ${addr.state} ${addr.postal_code}`;
+                } else {
+                    const addr = this.currentClassDetails.classLocation;
+                    return `Class Location: ${addr.line1}, ${addr.city}, ${addr.state} ${addr.postal_code}`;
+                }
+            }
+
+            async submitPurchase() {
+                if (!this.selectedClassId) {
+                    this.showError('Please select a class first.');
+                    return;
+                }
+
+                if (this.currentClassDetails.requiresAddress && !this.validateAddress()) {
+                    this.showError('Please provide a complete billing address.');
+                    return;
+                }
+
+                this.showLoading('Processing purchase...');
+
+                try {
+                    const formData = new FormData();
+                    
+                    // Add basic form data
+                    formData.append('SignedMemberName', document.getElementById('participant-name').value);
+                    formData.append('signedmemberemail', document.getElementById('participant-email').value);
+                    formData.append('timestampField', Math.floor(Date.now() / 1000).toString());
+                    formData.append('priceId', 'price_123456789'); // Replace with actual price ID
+                    formData.append('numberOfSeats', document.getElementById('number-of-seats').value);
+                    formData.append('airtable-id', this.selectedClassId);
+                    formData.append('pricePerSeat', '50.00'); // Replace with actual price
+                    formData.append('field-2', 'member123'); // Replace with actual member ID
+                    formData.append('class-url', 'https://example.com/class');
+
+                    // Add address if required or provided
+                    if (this.currentClassDetails.requiresAddress || this.isValidAddress(this.getAddressFromForm())) {
+                        const address = this.getAddressFromForm();
+                        formData.append('userAddress', JSON.stringify(address));
+                    }
+
+                    const response = await fetch('/submit-class', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        if (errorData.requiresAddress) {
+                            this.showError('Address is required for online classes. Please fill in your billing address.');
+                            return;
+                        }
+                        throw new Error(errorData.message || 'Purchase failed');
+                    }
+
+                    const result = await response.json();
+                    console.log('Purchase successful:', result);
+
+                    // Redirect to Stripe checkout
+                    if (result.checkoutUrl) {
+                        window.location.href = result.checkoutUrl;
+                    } else {
+                        this.showSuccess('Purchase completed successfully!');
+                    }
+
+                } catch (error) {
+                    console.error('Error submitting purchase:', error);
+                    this.showError(error.message);
+                } finally {
+                    this.hideLoading();
+                }
+            }
+
+            hideAllSections() {
+                document.getElementById('class-info').classList.add('hidden');
+                document.getElementById('address-section').classList.add('hidden');
+                document.getElementById('tax-section').classList.add('hidden');
+                document.getElementById('tax-breakdown').classList.add('hidden');
+            }
+
+            showLoading(message) {
+                const messages = document.getElementById('messages');
+                messages.innerHTML = `<div class="loading">${message}</div>`;
+            }
+
+            hideLoading() {
+                const messages = document.getElementById('messages');
+                messages.innerHTML = '';
+            }
+
+            showError(message) {
+                const messages = document.getElementById('messages');
+                messages.innerHTML = `<div class="error">${message}</div>`;
+            }
+
+            showSuccess(message) {
+                const messages = document.getElementById('messages');
+                messages.innerHTML = `<div class="success">${message}</div>`;
+            }
+        }
+
+        // Initialize the system when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            window.classPurchaseSystem = new ClassPurchaseSystem();
+        });
+    </script>
+</body>
+</html> 
